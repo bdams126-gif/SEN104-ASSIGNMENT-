@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pro Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;justify-content:center;padding:20px;min-height:100vh;}
+.app{width:100%;max-width:380px;}
+h1{color:#fff;text-align:center;font-size:1.5rem;font-weight:700;letter-spacing:.05em;margin-bottom:16px;}
+/* Tabs */
+.tabs{display:flex;background:#1e293b;border-radius:16px;padding:4px;gap:4px;margin-bottom:16px;}
+.tab{flex:1;padding:8px 2px;border:none;background:transparent;color:#94a3b8;border-radius:12px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;}
+.tab.active{background:#2563eb;color:#fff;}
+.tab .icon{font-size:16px;display:block;margin-bottom:2px;}
+/* Panel */
+.panel{background:#1e293b;border-radius:24px;padding:16px;}
+/* Display */
+.display{background:#0f172a;border-radius:16px;padding:12px 16px;text-align:right;margin-bottom:12px;}
+.display .expr{color:#64748b;font-size:13px;height:18px;overflow:hidden;white-space:nowrap;}
+.display .num{color:#fff;font-size:2.2rem;font-weight:300;overflow:hidden;white-space:nowrap;}
+/* Buttons */
+.grid{display:grid;gap:8px;margin-bottom:8px;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-5{grid-template-columns:repeat(5,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.btn{height:52px;border:none;border-radius:14px;font-size:1rem;font-weight:600;cursor:pointer;transition:transform .1s;user-select:none;}
+.btn:active{transform:scale(.94);}
+.btn-num{background:#334155;color:#fff;}
+.btn-fn{background:#475569;color:#fff;}
+.btn-op{background:#f59e0b;color:#1e293b;}
+.btn-eq{background:#f59e0b;color:#1e293b;}
+.btn-sci{background:#2563eb;color:#fff;font-size:.85rem;}
+.btn-sci2{background:#1d4ed8;color:#fff;font-size:.85rem;}
+.btn-sm{height:42px;font-size:.82rem;}
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.toggle-wrap{display:flex;align-items:center;gap:8px;}
+.toggle-label{color:#94a3b8;font-size:13px;}
+.toggle-label.active{color:#fff;}
+.toggle{width:44px;height:24px;background:#475569;border-radius:12px;position:relative;cursor:pointer;border:none;}
+.toggle-knob{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:#f59e0b;transition:left .2s;}
+.toggle-knob.right{left:24px;}
+.inv-btn{padding:4px 14px;border-radius:20px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;}
+.inv-btn.off{background:#334155;color:#fff;}
+.inv-btn.on{background:#f59e0b;color:#1e293b;}
+/* Matrix */
+.section-label{color:#60a5fa;font-size:11px;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.mat-grid{display:grid;gap:4px;margin-bottom:8px;}
+.mat-input{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;width:100%;outline:none;}
+.mat-input:focus{border-color:#f59e0b;}
+.mat-row{display:flex;gap:4px;margin-bottom:4px;}
+.mat-cell{flex:1;}
+.result-cell{flex:1;background:#0f172a;color:#f59e0b;border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;font-family:monospace;}
+.mat-cols{display:flex;gap:8px;}
+.mat-col{flex:1;}
+.size-btns{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.size-label{color:#94a3b8;font-size:13px;}
+.size-btn{width:40px;height:32px;border-radius:10px;border:none;font-size:13px;font-weight:600;cursor:pointer;}
+.size-btn.on{background:#f59e0b;color:#1e293b;}
+.size-btn.off{background:#334155;color:#fff;}
+.op-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px;}
+.op-btn{height:36px;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;}
+.op-btn.on{background:#2563eb;color:#fff;}
+.op-btn.off{background:#334155;color:#fff;}
+.pc-row{display:flex;gap:8px;margin-bottom:8px;}
+.pc-input{flex:1;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px;text-align:center;font-size:14px;outline:none;}
+.pc-input:focus{border-color:#f59e0b;}
+.pc-results{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pc-box{background:#0f172a;border-radius:12px;padding:10px;text-align:center;}
+.pc-box .pc-lbl{color:#94a3b8;font-size:11px;}
+.pc-box .pc-val{color:#f59e0b;font-family:monospace;font-size:1.1rem;font-weight:700;margin-top:4px;}
+.divider{border:none;border-top:1px solid #334155;margin:14px 0;}
+/* Stats */
+.stats-textarea{width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:14px;padding:12px;font-size:14px;outline:none;resize:none;height:90px;margin-bottom:10px;}
+.stats-textarea:focus{border-color:#f59e0b;}
+.stats-table{background:#0f172a;border-radius:16px;overflow:hidden;}
+.stats-row{display:flex;justify-content:space-between;padding:9px 14px;font-size:13px;}
+.stats-row:nth-child(odd){background:#0f172a;}
+.stats-row:nth-child(even){background:#1a2744;}
+.stats-row .slabel{color:#94a3b8;}
+.stats-row .sval{color:#f59e0b;font-family:monospace;font-weight:600;}
+.error{color:#f87171;font-size:13px;text-align:center;padding:8px;}
+.wide-2{grid-column:span 2;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Pro Calculator</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)"><span class="icon">⊞</span>Standard</button>
+    <button class="tab" onclick="switchTab(1)"><span class="icon">∑</span>Scientific</button>
+    <button class="tab" onclick="switchTab(2)"><span class="icon">⊡</span>Matrix</button>
+    <button class="tab" onclick="switchTab(3)"><span class="icon">📊</span>Stats</button>
+  </div>
+
+  <!-- STANDARD -->
+  <div id="tab0" class="panel">
+    <div class="display">
+      <div class="expr" id="s-expr"></div>
+      <div class="num" id="s-disp">0</div>
+    </div>
+    <div class="grid grid-4">
+      <button class="btn btn-fn" onclick="sAC()">AC</button>
+      <button class="btn btn-fn" onclick="sSign()">+/−</button>
+      <button class="btn btn-fn" onclick="sPct()">%</button>
+      <button class="btn btn-op" onclick="sOp('÷')">÷</button>
+      <button class="btn btn-num" onclick="sNum('7')">7</button>
+      <button class="btn btn-num" onclick="sNum('8')">8</button>
+      <button class="btn btn-num" onclick="sNum('9')">9</button>
+      <button class="btn btn-op" onclick="sOp('×')">×</button>
+      <button class="btn btn-num" onclick="sNum('4')">4</button>
+      <button class="btn btn-num" onclick="sNum('5')">5</button>
+      <button class="btn btn-num" onclick="sNum('6')">6</button>
+      <button class="btn btn-op" onclick="sOp('−')">−</button>
+      <button class="btn btn-num" onclick="sNum('1')">1</button>
+      <button class="btn btn-num" onclick="sNum('2')">2</button>
+      <button class="btn btn-num" onclick="sNum('3')">3</button>
+      <button class="btn btn-op" onclick="sOp('+')">+</button>
+      <button class="btn btn-fn" onclick="sDel()">⌫</button>
+      <button class="btn btn-num" onclick="sNum('0')">0</button>
+      <button class="btn btn-num" onclick="sDot()">.</button>
+      <button class="btn btn-eq" onclick="sEq()">=</button>
+    </div>
+  </div>
+
+  <!-- SCIENTIFIC -->
+  <div id="tab1" class="panel" style="display:none">
+    <div class="toggle-row">
+      <button class="inv-btn off" id="inv-btn" onclick="toggleInv()">INV</button>
+      <div class="toggle-wrap">
+        <span class="toggle-label active" id="deg-lbl">Deg</span>
+        <button class="toggle" id="deg-toggle" onclick="toggleDeg()"><div class="toggle-knob" id="deg-knob"></div></button>
+        <span class="toggle-label" id="rad-lbl">Rad</span>
+      </div>
+    </div>
+    <div class="display">
+      <div class="expr" id="sc-expr"></div>
+      <div class="num" id="sc-disp">0</div>
+    </div>
+    <!-- Sci row 1 -->
+    <div class="grid grid-4" id="sci-row1" style="margin-bottom:8px">
+      <button class="btn btn-sci btn-sm" id="sb-sin" onclick="scFn('sin')">sin</button>
+      <button class="btn btn-sci btn-sm" id="sb-cos" onclick="scFn('cos')">cos</button>
+      <button class="btn btn-sci btn-sm" id="sb-tan" onclick="scFn('tan')">tan</button>
+      <button class="btn btn-sci btn-sm" id="sb-log" onclick="scFn('log')">log</button>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:8px">
+      <button class="btn btn-sci btn-sm" id="sb-sinh" onclick="scFn('sinh')">sinh</button>
+      <button class="btn btn-sci btn-sm" id="sb-cosh" onclick="scFn('cosh')">cosh</button>
+      <button class="btn btn-sci btn-sm" id="sb-tanh" onclick="scFn('tanh')">tanh</button>
+      <button class="btn btn-sci btn-sm" id="sb-ln" onclick="scFn('ln')">ln</button>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:8px">
+      <button class="btn btn-sci btn-sm" id="sb-x2" onclick="scFn('x2')">x²</button>
+      <button class="btn btn-sci btn-sm" id="sb-x3" onclick="scFn('x3')">x³</button>
+      <button class="btn btn-sci btn-sm" id="sb-sqrt" onclick="scFn('sqrt')">√x</button>
+      <button class="btn btn-sci btn-sm" id="sb-fact" onclick="scFn('fact')">n!</button>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:8px">
+      <button class="btn btn-sci2 btn-sm" onclick="scConst('pi')">π</button>
+      <button class="btn btn-sci2 btn-sm" onclick="scConst('e')">e</button>
+      <button class="btn btn-sci2 btn-sm" onclick="scFn('inv')">1/x</button>
+      <button class="btn btn-sci2 btn-sm" onclick="scOp('**')">xʸ</button>
+    </div>
+    <div class="grid grid-4">
+      <button class="btn btn-fn" onclick="scAC()">AC</button>
+      <button class="btn btn-fn" onclick="scSign()">+/−</button>
+      <button class="btn btn-fn" onclick="scPct()">%</button>
+      <button class="btn btn-op" onclick="scOp('÷')">÷</button>
+      <button class="btn btn-num" onclick="scNum('7')">7</button>
+      <button class="btn btn-num" onclick="scNum('8')">8</button>
+      <button class="btn btn-num" onclick="scNum('9')">9</button>
+      <button class="btn btn-op" onclick="scOp('×')">×</button>
+      <button class="btn btn-num" onclick="scNum('4')">4</button>
+      <button class="btn btn-num" onclick="scNum('5')">5</button>
+      <button class="btn btn-num" onclick="scNum('6')">6</button>
+      <button class="btn btn-op" onclick="scOp('−')">−</button>
+      <button class="btn btn-num" onclick="scNum('1')">1</button>
+      <button class="btn btn-num" onclick="scNum('2')">2</button>
+      <button class="btn btn-num" onclick="scNum('3')">3</button>
+      <button class="btn btn-op" onclick="scOp('+')">+</button>
+      <button class="btn btn-num" onclick="scNum('0')">0</button>
+      <button class="btn btn-num" onclick="scDot()">.</button>
+      <button class="btn btn-fn" onclick="scDel()">⌫</button>
+      <button class="btn btn-eq" onclick="scEq()">=</button>
+    </div>
+  </div>
+
+  <!-- MATRIX -->
+  <div id="tab2" class="panel" style="display:none">
+    <div class="size-btns">
+      <span class="size-label">Size:</span>
+      <button class="size-btn on" id="sz2" onclick="setSize(2)">2×2</button>
+      <button class="size-btn off" id="sz3" onclick="setSize(3)">3×3</button>
+      <button class="size-btn off" id="sz4" onclick="setSize(4)">4×4</button>
+    </div>
+    <div class="op-btns">
+      <button class="op-btn on" id="mop-add" onclick="setMOp('add')">A+B</button>
+      <button class="op-btn off" id="mop-sub" onclick="setMOp('sub')">A−B</button>
+      <button class="op-btn off" id="mop-mul" onclick="setMOp('mul')">A×B</button>
+      <button class="op-btn off" id="mop-det" onclick="setMOp('det')">det(A)</button>
+      <button class="op-btn off" id="mop-tra" onclick="setMOp('tra')">Aᵀ</button>
+    </div>
+    <div class="mat-cols" id="mat-cols">
+      <div class="mat-col">
+        <div class="section-label">Matrix A</div>
+        <div id="matA-grid"></div>
+      </div>
+      <div class="mat-col" id="matB-col">
+        <div class="section-label">Matrix B</div>
+        <div id="matB-grid"></div>
+      </div>
+    </div>
+    <button class="btn btn-eq" style="width:100%;margin-top:8px;margin-bottom:8px" onclick="calcMatrix()">Calculate</button>
+    <div id="mat-error" class="error" style="display:none"></div>
+    <div id="mat-result" style="display:none">
+      <div class="section-label">Result</div>
+      <div id="mat-result-grid"></div>
+    </div>
+    <hr class="divider"/>
+    <div class="section-label">Permutation & Combination</div>
+    <div class="pc-row">
+      <input class="pc-input" id="pc-n" placeholder="n" type="number"/>
+      <input class="pc-input" id="pc-r" placeholder="r" type="number"/>
+      <button class="btn btn-sci btn-sm" style="flex:1" onclick="calcPC()">Calc</button>
+    </div>
+    <div class="pc-results" id="pc-results" style="display:none">
+      <div class="pc-box"><div class="pc-lbl">P(n,r)</div><div class="pc-val" id="pc-perm">-</div></div>
+      <div class="pc-box"><div class="pc-lbl">C(n,r)</div><div class="pc-val" id="pc-comb">-</div></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="tab4" class="panel" style="display:none">
+    <div style="color:#94a3b8;font-size:13px;margin-bottom:8px">Enter numbers separated by commas or spaces</div>
+    <textarea class="stats-textarea" id="stats-input" placeholder="e.g. 4, 8, 15, 16, 23, 42"></textarea>
+    <button class="btn btn-eq" style="width:100%;margin-bottom:10px" onclick="calcStats()">Analyse</button>
+    <div id="stats-error" class="error" style="display:none"></div>
+    <div id="stats-table" style="display:none" class="stats-table"></div>
+  </div>
+</div>
+
+<script>
+// ── TAB SWITCHING ────────────────────────────────────────────────────────────
+const PANEL_IDS = ['tab0','tab1','tab2','tab4'];
+function switchTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  PANEL_IDS.forEach((id,j)=>document.getElementById(id).style.display=i===j?'block':'none');
+}
+
+// ── STANDARD CALC ────────────────────────────────────────────────────────────
+let sDisp='0', sExpr='', sNew=true;
+function sRender(){document.getElementById('s-disp').textContent=sDisp;document.getElementById('s-expr').textContent=sExpr;}
+function sNum(v){if(sNew){sDisp=v;sNew=false;}else sDisp=sDisp==='0'?v:sDisp+v;sRender();}
+function sDot(){if(sNew){sDisp='0.';sNew=false;sRender();return;}if(!sDisp.includes('.'))sDisp+='.';sRender();}
+function sOp(op){sExpr=sDisp+' '+op+' ';sNew=true;sRender();}
+function sEq(){try{const r=Function('"use strict";return('+( sExpr+sDisp).replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')();sDisp=String(parseFloat(r.toFixed(10)));sExpr='';sNew=true;}catch{sDisp='Error';sExpr='';sNew=true;}sRender();}
+function sAC(){sDisp='0';sExpr='';sNew=true;sRender();}
+function sSign(){sDisp=String(parseFloat(sDisp)*-1);sRender();}
+function sPct(){sDisp=String(parseFloat(sDisp)/100);sRender();}
+function sDel(){if(sDisp.length<=1||(sDisp.length===2&&sDisp[0]==='-'))sDisp='0';else sDisp=sDisp.slice(0,-1);sRender();}
+
+// ── SCIENTIFIC CALC ───────────────────────────────────────────────────────────
+let scDisp='0', scExpr='', scNew=true, isDeg=true, isInv=false;
+function scRender(){document.getElementById('sc-disp').textContent=scDisp;document.getElementById('sc-expr').textContent=scExpr;}
+function scNum(v){if(scNew){scDisp=v;scNew=false;}else scDisp=scDisp==='0'?v:scDisp+v;scRender();}
+function scDot(){if(scNew){scDisp='0.';scNew=false;scRender();return;}if(!scDisp.includes('.'))scDisp+='.';scRender();}
+function scOp(op){scExpr=scDisp+' '+op+' ';scNew=true;scRender();}
+function scEq(){try{const r=Function('"use strict";return('+(scExpr+scDisp).replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')();scDisp=fmt(r);scExpr='';scNew=true;}catch{scDisp='Error';scExpr='';scNew=true;}scRender();}
+function scAC(){scDisp='0';scExpr='';scNew=true;scRender();}
+function scSign(){scDisp=fmt(parseFloat(scDisp)*-1);scRender();}
+function scPct(){scDisp=fmt(parseFloat(scDisp)/100);scRender();}
+function scDel(){if(scDisp.length<=1)scDisp='0';else scDisp=scDisp.slice(0,-1);scRender();}
+function fmt(v){if(isNaN(v)||!isFinite(v))return'Error';return String(parseFloat(v.toFixed(10)));}
+function toRad(v){return isDeg?(v*Math.PI/180):v;}
+function fromRad(v){return isDeg?(v*180/Math.PI):v;}
+function scConst(c){scDisp=c==='pi'?fmt(Math.PI):fmt(Math.E);scNew=true;scRender();}
+function scFn(fn){
+  const v=parseFloat(scDisp);let r;
+  const fnMap={
+    sin:()=>Math.sin(toRad(v)), cos:()=>Math.cos(toRad(v)), tan:()=>Math.tan(toRad(v)),
+    asin:()=>fromRad(Math.asin(v)), acos:()=>fromRad(Math.acos(v)), atan:()=>fromRad(Math.atan(v)),
+    sinh:()=>Math.sinh(v), cosh:()=>Math.cosh(v), tanh:()=>Math.tanh(v),
+    asinh:()=>Math.asinh(v), acosh:()=>Math.acosh(v), atanh:()=>Math.atanh(v),
+    log:()=>Math.log10(v), ln:()=>Math.log(v), sqrt:()=>Math.sqrt(v), cbrt:()=>Math.cbrt(v),
+    x2:()=>v*v, x3:()=>v*v*v, inv:()=>1/v, abs:()=>Math.abs(v), exp:()=>Math.exp(v),
+    '10x':()=>Math.pow(10,v),
+    fact:()=>{if(v<0||!Number.isInteger(v))return NaN;let f=1;for(let i=2;i<=v;i++)f*=i;return f;}
+  };
+  r=fnMap[fn]?fnMap[fn]():v;
+  scDisp=fmt(r);scNew=true;scRender();
+}
+function toggleDeg(){
+  isDeg=!isDeg;
+  document.getElementById('deg-knob').className='toggle-knob'+(isDeg?'':' right');
+  document.getElementById('deg-lbl').className='toggle-label'+(isDeg?' active':'');
+  document.getElementById('rad-lbl').className='toggle-label'+(!isDeg?' active':'');
+}
+function toggleInv(){
+  isInv=!isInv;
+  document.getElementById('inv-btn').className='inv-btn '+(isInv?'on':'off');
+  const map={
+    'sb-sin':isInv?['sin⁻¹','asin']:['sin','sin'],
+    'sb-cos':isInv?['cos⁻¹','acos']:['cos','cos'],
+    'sb-tan':isInv?['tan⁻¹','atan']:['tan','tan'],
+    'sb-log':isInv?['10ˣ','10x']:['log','log'],
+    'sb-sinh':isInv?['sinh⁻¹','asinh']:['sinh','sinh'],
+    'sb-cosh':isInv?['cosh⁻¹','acosh']:['cosh','cosh'],
+    'sb-tanh':isInv?['tanh⁻¹','atanh']:['tanh','tanh'],
+    'sb-ln':isInv?['eˣ','exp']:['ln','ln'],
+    'sb-sqrt':isInv?['∛x','cbrt']:['√x','sqrt'],
+    'sb-fact':isInv?['abs','abs']:['n!','fact'],
+    'sb-x2':isInv?['x²','x2']:['x²','x2'],
+    'sb-x3':isInv?['x³','x3']:['x³','x3'],
+  };
+  for(const[id,[label,fn]] of Object.entries(map)){
+    const el=document.getElementById(id);
+    el.textContent=label;
+    el.onclick=()=>scFn(fn);
+  }
+}
+
+// ── MATRIX CALC ───────────────────────────────────────────────────────────────
+let matSize=2, matOp='add';
+function setSize(s){
+  matSize=s;
+  [2,3,4].forEach(n=>{const el=document.getElementById('sz'+n);el.className='size-btn '+(n===s?'on':'off');});
+  renderMatInputs();
+}
+function setMOp(op){
+  matOp=op;
+  ['add','sub','mul','det','tra'].forEach(o=>{document.getElementById('mop-'+o).className='op-btn '+(o===op?'on':'off');});
+  const showB=op==='add'||op==='sub'||op==='mul';
+  document.getElementById('matB-col').style.display=showB?'block':'none';
+}
+function renderMatInputs(){
+  ['A','B'].forEach(m=>{
+    const g=document.getElementById('mat'+m+'-grid');g.innerHTML='';
+    for(let i=0;i<matSize;i++){
+      const row=document.createElement('div');row.className='mat-row';
+      for(let j=0;j<matSize;j++){
+        const wrap=document.createElement('div');wrap.className='mat-cell';
+        const inp=document.createElement('input');inp.className='mat-input';inp.type='number';inp.placeholder='0';
+        inp.id='m'+m+'_'+i+'_'+j;wrap.appendChild(inp);row.appendChild(wrap);
+      }
+      g.appendChild(row);
+    }
+  });
+}
+function getMatrix(m){
+  return Array.from({length:matSize},(_,i)=>Array.from({length:matSize},(_,j)=>{const v=parseFloat(document.getElementById('m'+m+'_'+i+'_'+j).value);return isNaN(v)?0:v;}));
+}
+function mulMat(A,B){return Array.from({length:matSize},(_,i)=>Array.from({length:matSize},(_,j)=>A[i].reduce((s,_,k)=>s+A[i][k]*B[k][j],0)));}
+function detMat(M){
+  const n=M.length;
+  if(n===1)return M[0][0];
+  if(n===2)return M[0][0]*M[1][1]-M[0][1]*M[1][0];
+  return M[0].reduce((acc,val,j)=>{const sub=M.slice(1).map(r=>r.filter((_,c)=>c!==j));return acc+(j%2===0?1:-1)*val*detMat(sub);},0);
+}
+function transpMat(M){return M[0].map((_,j)=>M.map(r=>r[j]));}
+function showMatError(msg){const el=document.getElementById('mat-error');el.textContent=msg;el.style.display='block';document.getElementById('mat-result').style.display='none';}
+function calcMatrix(){
+  document.getElementById('mat-error').style.display='none';
+  const A=getMatrix('A'),B=getMatrix('B');
+  let R;
+  try{
+    if(matOp==='add')R=A.map((r,i)=>r.map((v,j)=>v+B[i][j]));
+    else if(matOp==='sub')R=A.map((r,i)=>r.map((v,j)=>v-B[i][j]));
+    else if(matOp==='mul')R=mulMat(A,B);
+    else if(matOp==='det')R=[[parseFloat(detMat(A).toFixed(6))]];
+    else if(matOp==='tra')R=transpMat(A);
+  }catch(e){showMatError('Calculation error');return;}
+  const g=document.getElementById('mat-result-grid');g.innerHTML='';
+  R.forEach(row=>{const d=document.createElement('div');d.className='mat-row';row.forEach(val=>{const c=document.createElement('div');c.className='result-cell';c.textContent=parseFloat(val.toFixed(4));d.appendChild(c);});g.appendChild(d);});
+  document.getElementById('mat-result').style.display='block';
+}
+function calcPC(){
+  const n=parseInt(document.getElementById('pc-n').value),r=parseInt(document.getElementById('pc-r').value);
+  const res=document.getElementById('pc-results');
+  if(isNaN(n)||isNaN(r)||n<0||r<0||r>n){document.getElementById('pc-perm').textContent='Invalid';document.getElementById('pc-comb').textContent='Invalid';res.style.display='grid';return;}
+  function factorial(x){let f=1;for(let i=2;i<=x;i++)f*=i;return f;}
+  document.getElementById('pc-perm').textContent=factorial(n)/factorial(n-r);
+  document.getElementById('pc-comb').textContent=factorial(n)/(factorial(r)*factorial(n-r));
+  res.style.display='grid';
+}
+renderMatInputs();
+
+// ── STATS CALC ────────────────────────────────────────────────────────────────
+function calcStats(){
+  const raw=document.getElementById('stats-input').value;
+  const data=raw.split(/[\s,]+/).map(Number).filter(v=>!isNaN(v)&&raw.trim()!=='');
+  const errEl=document.getElementById('stats-error'),tblEl=document.getElementById('stats-table');
+  if(data.length===0){errEl.textContent='Enter numbers separated by commas or spaces';errEl.style.display='block';tblEl.style.display='none';return;}
+  errEl.style.display='none';
+  const n=data.length,sorted=[...data].sort((a,b)=>a-b),sum=data.reduce((a,b)=>a+b,0),mean=sum/n;
+  const variance=data.reduce((a,b)=>a+Math.pow(b-mean,2),0)/n;
+  const sVariance=n>1?data.reduce((a,b)=>a+Math.pow(b-mean,2),0)/(n-1):0;
+  const median=n%2===0?(sorted[n/2-1]+sorted[n/2])/2:sorted[Math.floor(n/2)];
+  const freq={};data.forEach(v=>freq[v]=(freq[v]||0)+1);
+  const maxF=Math.max(...Object.values(freq));
+  const mode=Object.entries(freq).filter(([,v])=>v===maxF).map(([k])=>parseFloat(k)).join(', ');
+  const f=v=>isNaN(v)?'N/A':parseFloat(v.toFixed(4));
+  const q1=sorted[Math.floor(n/4)],q3=sorted[Math.floor(3*n/4)];
+  const rows=[['Count (n)',n],['Sum',f(sum)],['Mean',f(mean)],['Median',f(median)],['Mode',mode],
+    ['Range',f(sorted[n-1]-sorted[0])],['Min',f(sorted[0])],['Max',f(sorted[n-1])],
+    ['Variance (pop)',f(variance)],['Variance (sample)',f(sVariance)],
+    ['Std Dev (pop)',f(Math.sqrt(variance))],['Std Dev (sample)',f(Math.sqrt(sVariance))],
+    ['Q1',f(q1)],['Q3',f(q3)],['IQR',f(q3-q1)]];
+  tblEl.innerHTML=rows.map(([l,v])=>`<div class="stats-row"><span class="slabel">${l}</span><span class="sval">${v}</span></div>`).join('');
+  tblEl.style.display='block';
+}
+</script>
+</body>
+</html>
